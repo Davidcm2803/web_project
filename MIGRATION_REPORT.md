@@ -122,7 +122,10 @@ Se completó la migración integral del proyecto **Chepe Trips** desde HTML, CSS
            return request.auth != null;
          }
          function isAdmin() {
-           return isSignedIn() && request.auth.token.email == 'admin@chepeadmin.com';
+           return isSignedIn() && request.auth.token.email in [
+             'admin@chepeadmin.com',
+             'davidcm2803@gmail.com'
+           ];
          }
          match /viajes/{tripId} {
            allow read: if true;

@@ -25,7 +25,8 @@ export const emailJsConfig = {
   templateId: env.VITE_EMAILJS_TEMPLATE_ID || '',
 };
 
-const rawAdminEmails = env.VITE_ADMIN_EMAILS || 'admin@chepeadmin.com';
+const rawAdminEmails =
+  env.VITE_ADMIN_EMAILS || 'admin@chepeadmin.com,davidcm2803@gmail.com';
 
 export const adminEmails = rawAdminEmails
   .split(',')

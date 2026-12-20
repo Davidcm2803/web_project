@@ -9,7 +9,7 @@ import { showMemeAlert } from '../../utils/alerts.js';
 import { isSafeImageSrc } from '../../utils/imageResolver.js';
 
 export function Navbar() {
-  const { user, openAuthModal, logout } = useAuth();
+  const { user, isAdmin, openAuthModal, logout } = useAuth();
   const { cartCount } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
@@ -267,6 +267,18 @@ export function Navbar() {
                         My Profile
                       </Link>
                     </li>
+                    {isAdmin && (
+                      <li>
+                        <Link
+                          to={ROUTES.ADMIN_DASHBOARD}
+                          className="user-dropdown-link"
+                          role="menuitem"
+                          onClick={() => setUserMenuOpen(false)}
+                        >
+                          Admin Panel
+                        </Link>
+                      </li>
+                    )}
                     <li>
                       <button
                         type="button"

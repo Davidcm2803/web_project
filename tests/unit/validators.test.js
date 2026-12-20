@@ -57,6 +57,7 @@ describe('validators', () => {
   describe('isAdminEmail', () => {
     it('matches emails case-insensitively against allowlist', () => {
       expect(isAdminEmail('ADMIN@chepeadmin.com', ['admin@chepeadmin.com'])).toBe(true);
+      expect(isAdminEmail('davidcm2803@gmail.com')).toBe(true);
       expect(isAdminEmail('user@example.com', ['admin@chepeadmin.com'])).toBe(false);
       expect(isAdminEmail('', ['admin@chepeadmin.com'])).toBe(false);
     });

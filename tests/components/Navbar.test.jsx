@@ -16,6 +16,7 @@ import { showMemeAlert } from '../../src/utils/alerts.js';
 function renderNavbar({
   initialRoute = '/',
   user = null,
+  isAdmin = false,
   cartCount = 0,
   openAuthModal = vi.fn(),
   logout = vi.fn().mockResolvedValue(),
@@ -23,7 +24,7 @@ function renderNavbar({
   const authValue = {
     user,
     loading: false,
-    isAdmin: false,
+    isAdmin,
     authModalOpen: false,
     authModalMode: 'login',
     openAuthModal,
@@ -169,5 +170,23 @@ describe('Navbar', () => {
     const avatar = screen.getByAltText('Google Viajero');
     expect(avatar).toHaveAttribute('src', mockUser.photoURL);
     expect(avatar).toHaveAttribute('referrerpolicy', 'no-referrer');
+  });
+
+  it('shows Admin Panel link only when user is an admin', async () => {
+    const user = userEvent.setup();
+    renderNavbar({
+      user: { uid: 'u1', displayName: 'Regular', email: 'regular@test.com' },
+      isAdmin: false,
+    });
+    await user.click(screen.getByRole('button', { name: /open user menu/i }));
+    expect(screen.queryByRole('menuitem', { name: 'Admin Panel' })).not.toBeInTheDocument();
+
+    renderNavbar({
+      user: { uid: 'a1', displayName: 'Dav Castillo', email: 'davidcm2803@gmail.com' },
+      isAdmin: true,
+    });
+    const userButtons = screen.getAllByRole('button', { name: /open user menu/i });
+    await user.click(userButtons[userButtons.length - 1]);
+    expect(screen.getByRole('menuitem', { name: 'Admin Panel' })).toBeInTheDocument();
   });
 });
