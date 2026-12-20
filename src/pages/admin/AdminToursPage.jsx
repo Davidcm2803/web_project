@@ -4,6 +4,7 @@ import { subscribeToTrips, deleteTrip } from '../../services/firebase/tripsServi
 import { ROUTES } from '../../constants/routes.js';
 import { parseListField } from '../../utils/formatters.js';
 import { sanitizeUrl } from '../../utils/validators.js';
+import { SafeImage } from '../../components/common/SafeImage.jsx';
 import { showConfirmDialog, showMemeAlert } from '../../utils/alerts.js';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner.jsx';
 
@@ -78,12 +79,17 @@ export function AdminToursPage() {
           {trips.map((trip) => {
             const activities = parseListField(trip.actividades);
             const dates = parseListField(trip.fechasDisponibles);
-            const safeImage = sanitizeUrl(trip.imagenUrl) || '/asset/xd.png';
             const safeMap = sanitizeUrl(trip.ubicacion);
 
             return (
               <article key={trip.id} className="data-card">
-                <img src={safeImage} alt={trip.titulo || 'Viaje'} className="data-card-img" />
+                <SafeImage
+                  src={trip.imagenUrl}
+                  alt={trip.titulo || 'Viaje'}
+                  title={trip.titulo}
+                  category={trip.categoria}
+                  className="data-card-img"
+                />
                 <div className="data-card-body">
                   <h3 className="data-card-title">{trip.titulo}</h3>
                   <p>{trip.descripcion}</p>

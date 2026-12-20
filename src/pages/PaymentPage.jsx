@@ -10,11 +10,12 @@ import { getStripePromise } from '../services/stripeService.js';
 import { SERVICE_FEE } from '../constants/categories.js';
 import { ROUTES } from '../constants/routes.js';
 import { parsePrice, formatCurrency } from '../utils/formatters.js';
-import { sanitizeUrl } from '../utils/validators.js';
 import { showMemeAlert } from '../utils/alerts.js';
+import { SafeImage } from '../components/common/SafeImage.jsx';
+import { AuthModal } from '../components/navigation/AuthModal.jsx';
 
 export function PaymentPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, openAuthModal } = useAuth();
   const { cartItems, cartLoading, removeItem, clearLocalCart } = useCart();
 
   const [sortOrder, setSortOrder] = useState('desc');
@@ -181,6 +182,7 @@ export function PaymentPage() {
 
   return (
     <section className="payment-page" aria-label="Shopping cart and checkout">
+      <AuthModal />
       <div className="payment-shell">
         <div className="payment-grid">
           <div>
@@ -210,6 +212,19 @@ export function PaymentPage() {
               </div>
             </div>
 
+            {!authLoading && !user && (
+              <div className="payment-login-banner">
+                <span>Inicia sesión para ver y pagar tu carrito.</span>
+                <button
+                  type="button"
+                  className="payment-login-btn"
+                  onClick={() => openAuthModal('login')}
+                >
+                  Iniciar sesión / Google
+                </button>
+              </div>
+            )}
+
             {cartLoading ? (
               <p>Loading cart...</p>
             ) : sortedItems.length === 0 ? (
@@ -218,9 +233,10 @@ export function PaymentPage() {
               <div id="product-list" className="payment-items-grid">
                 {sortedItems.map((product) => (
                   <article key={product.id} className="payment-item-card">
-                    <img
-                      src={sanitizeUrl(product.image) || '/asset/xd.png'}
+                    <SafeImage
+                      src={product.image}
                       alt={product.title || 'Tour'}
+                      title={product.title}
                     />
                     <div className="payment-item-body">
                       <h5>{product.title}</h5>
@@ -329,9 +345,10 @@ export function PaymentPage() {
               <div id="historial-compras" className="payment-items-grid">
                 {purchaseHistory.map((item) => (
                   <article key={item.id} className="payment-item-card">
-                    <img
-                      src={sanitizeUrl(item.image) || '/asset/xd.png'}
+                    <SafeImage
+                      src={item.image}
                       alt={item.title || 'Purchased tour'}
+                      title={item.title}
                     />
                     <div className="payment-item-body">
                       <h5>{item.title}</h5>

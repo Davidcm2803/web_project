@@ -1,16 +1,20 @@
 import { Link } from 'react-router-dom';
 import { buildTourDetailUrl, parsePrice } from '../../utils/formatters.js';
-import { sanitizeUrl } from '../../utils/validators.js';
+import { SafeImage } from './SafeImage.jsx';
 
 export function TourCard({ tour, variant = 'grid' }) {
-  const safeImage = sanitizeUrl(tour.imagenUrl) || '/asset/xd.png';
   const detailPath = buildTourDetailUrl(tour);
   const priceDisplay = `$${parsePrice(tour.precio)}`;
 
   if (variant === 'gallery') {
     return (
       <article className="Event searchable">
-        <img src={safeImage} alt={tour.titulo || 'Tour'} loading="lazy" />
+        <SafeImage
+          src={tour.imagenUrl}
+          alt={tour.titulo || 'Tour'}
+          title={tour.titulo}
+          category={tour.categoria}
+        />
         <div className="overlay">
           <div className="box-galery">
             <p>From</p>
@@ -33,11 +37,12 @@ export function TourCard({ tour, variant = 'grid' }) {
   if (variant === 'carousel') {
     return (
       <div className="image-item">
-        <img
-          src={safeImage}
+        <SafeImage
+          src={tour.imagenUrl}
           alt={tour.titulo || 'Tour'}
+          title={tour.titulo}
+          category={tour.categoria}
           className="carousel-image"
-          loading="lazy"
         />
         <div className="overlay">
           <div className="box-galery">
@@ -60,11 +65,12 @@ export function TourCard({ tour, variant = 'grid' }) {
 
   return (
     <article className="card-item">
-      <img
-        src={safeImage}
+      <SafeImage
+        src={tour.imagenUrl}
         alt={tour.titulo || 'Tour'}
+        title={tour.titulo}
+        category={tour.categoria}
         className="card-image"
-        loading="lazy"
       />
       <div className="overlay">
         <div className="price-box">

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../hooks/useAuth.js';
 import { getPurchaseHistory } from '../../services/firebase/cartService.js';
-import { sanitizeUrl } from '../../utils/validators.js';
+import { SafeImage } from '../../components/common/SafeImage.jsx';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner.jsx';
 
 export function UserHistoryPage() {
@@ -47,12 +47,13 @@ export function UserHistoryPage() {
       {!error && purchases.length > 0 && (
         <div id="historial-compras" className="data-cards-grid">
           {purchases.map((item) => (
-            <article key={item.id} className="data-card">
-              <img
-                src={sanitizeUrl(item.image) || '/asset/xd.png'}
-                alt={item.title || 'Compra'}
-                className="data-card-img"
-              />
+              <article key={item.id} className="data-card">
+                <SafeImage
+                  src={item.image}
+                  alt={item.title || 'Compra'}
+                  title={item.title}
+                  className="data-card-img"
+                />
               <div className="data-card-body">
                 <h5 className="data-card-title">{item.title}</h5>
                 <p>

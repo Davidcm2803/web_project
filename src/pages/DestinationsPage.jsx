@@ -8,7 +8,7 @@ import {
   buildTourDetailUrl,
   slugifyDestination,
 } from '../utils/formatters.js';
-import { sanitizeUrl } from '../utils/validators.js';
+import { SafeImage } from '../components/common/SafeImage.jsx';
 
 export function DestinationsPage() {
   const { trips, loading, error } = useTrips();
@@ -49,7 +49,6 @@ export function DestinationsPage() {
         <div className="Destinations">
           {destinations.map((dest, index) => {
             const slug = slugifyDestination(dest.titulo);
-            const safeImg = sanitizeUrl(dest.imagenUrl) || '/asset/xd.png';
             const isHighlighted = Boolean(activeHash && slug === activeHash);
 
             return (
@@ -58,7 +57,12 @@ export function DestinationsPage() {
                 id={slug || undefined}
                 className={`Destination ${isHighlighted ? 'is-highlighted' : ''}`}
               >
-                <img src={safeImg} alt={dest.titulo || 'Destination'} loading="lazy" />
+                <SafeImage
+                  src={dest.imagenUrl}
+                  alt={dest.titulo || 'Destination'}
+                  title={dest.titulo}
+                  category={dest.categoria}
+                />
                 <div className="location-static">{dest.titulo}</div>
                 <div className="overlay">
                   <h2 className="location-overlay">{dest.titulo}</h2>

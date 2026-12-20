@@ -11,6 +11,8 @@ import {
   parsePrice,
 } from '../utils/formatters.js';
 import { sanitizeUrl, validateReviewForm } from '../utils/validators.js';
+import { resolveTourImage } from '../utils/imageResolver.js';
+import { SafeImage } from '../components/common/SafeImage.jsx';
 import { showMemeAlert } from '../utils/alerts.js';
 
 export function EventDetailPage() {
@@ -62,7 +64,7 @@ export function EventDetailPage() {
     const queryTour = {
       titulo: searchParams.get('title') || 'Sin título',
       precio: searchParams.get('price') || '0',
-      imagenUrl: searchParams.get('image') || '/asset/xd.png',
+      imagenUrl: searchParams.get('image') || '',
       descripcion: searchParams.get('description') || 'Descripción no disponible',
       categoria: searchParams.get('category') || 'Sin categoría',
       ubicacion: searchParams.get('location') || '',
@@ -77,7 +79,10 @@ export function EventDetailPage() {
     [tour?.actividades]
   );
 
-  const safeImageUrl = sanitizeUrl(tour?.imagenUrl) || '/asset/xd.png';
+  const safeImageUrl = resolveTourImage(tour?.imagenUrl, {
+    title: tour?.titulo,
+    category: tour?.categoria,
+  });
   const safeMapUrl = sanitizeUrl(tour?.ubicacion);
   const formattedPrice = `$${parsePrice(tour?.precio)}`;
 
@@ -179,7 +184,14 @@ export function EventDetailPage() {
     <div className="event-detail-page">
       <section className="event-detail-container">
         <div className="image-section">
-          <img id="tour-image" src={safeImageUrl} alt={tour.titulo || 'Tour Image'} />
+          <SafeImage
+            id="tour-image"
+            src={tour?.imagenUrl}
+            alt={tour.titulo || 'Tour Image'}
+            title={tour.titulo}
+            category={tour.categoria}
+            loading="eager"
+          />
         </div>
 
         <div className="event-detail-content">

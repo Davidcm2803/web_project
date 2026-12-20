@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { searchTripsByQuery } from '../services/firebase/tripsService.js';
 import { LoadingSpinner } from '../components/common/LoadingSpinner.jsx';
+import { SafeImage } from '../components/common/SafeImage.jsx';
 import { buildTourDetailUrl } from '../utils/formatters.js';
 
 export function SearchResultsPage() {
@@ -64,12 +65,21 @@ export function SearchResultsPage() {
                   key={trip.id || `${trip.titulo}-${index}`}
                   className="search-result-item"
                 >
-                  <h2>
-                    <Link to={buildTourDetailUrl(trip)} state={{ tour: trip }}>
-                      {trip.titulo}
-                    </Link>
-                  </h2>
-                  <p>{trip.descripcion}</p>
+                  <SafeImage
+                    src={trip.imagenUrl}
+                    alt={trip.titulo || 'Tour'}
+                    title={trip.titulo}
+                    category={trip.categoria}
+                    className="search-result-thumb"
+                  />
+                  <div className="search-result-content">
+                    <h2>
+                      <Link to={buildTourDetailUrl(trip)} state={{ tour: trip }}>
+                        {trip.titulo}
+                      </Link>
+                    </h2>
+                    <p>{trip.descripcion}</p>
+                  </div>
                 </article>
               ))}
             </div>
