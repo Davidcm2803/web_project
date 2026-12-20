@@ -9,6 +9,13 @@ test.describe('Forms & Protected Flows', () => {
     await page.getByRole('button', { name: /log in/i }).click();
     const dialog = page.getByRole('dialog', { name: /account authentication/i });
     await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /continue with google/i })).toBeVisible();
+
+    // Password visibility toggle works
+    const pwInput = dialog.getByPlaceholder(/enter your password/i);
+    await expect(pwInput).toHaveAttribute('type', 'password');
+    await dialog.getByRole('button', { name: /show password/i }).click();
+    await expect(pwInput).toHaveAttribute('type', 'text');
 
     // Switch to Sign Up
     await dialog.getByRole('button', { name: /sign up/i }).click();
@@ -44,6 +51,7 @@ test.describe('Forms & Protected Flows', () => {
     await page.goto('/admin', { waitUntil: 'domcontentloaded' });
     await expect(page).toHaveURL(/\/admin\/login$/);
     await expect(page.getByRole('heading', { name: /admin portal/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /sign in with google/i })).toBeVisible();
   });
 
   test('protects /user profile by redirecting unauthenticated visitors', async ({ page }) => {

@@ -156,4 +156,18 @@ describe('Navbar', () => {
       expect.objectContaining({ imageKey: 'LOGOUT_YODA' })
     );
   });
+
+  it('renders user Google avatar photo when photoURL is valid', () => {
+    const mockUser = {
+      uid: 'g1',
+      displayName: 'Google Viajero',
+      email: 'g@test.com',
+      photoURL: 'https://lh3.googleusercontent.com/a/photo.jpg',
+    };
+    renderNavbar({ user: mockUser });
+
+    const avatar = screen.getByAltText('Google Viajero');
+    expect(avatar).toHaveAttribute('src', mockUser.photoURL);
+    expect(avatar).toHaveAttribute('referrerpolicy', 'no-referrer');
+  });
 });

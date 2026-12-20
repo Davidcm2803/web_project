@@ -159,11 +159,25 @@ Se completó la migración integral del proyecto **Chepe Trips** desde HTML, CSS
 
 | Verificación | Comando | Resultado |
 | --- | --- | --- |
-| Pruebas unitarias y de componentes | `npm run test:run` | **10/10 archivos — 54/54 PASSED** (`11.72s`) |
-| Cobertura de código | `npm run test:coverage` | `31.82%` Stmts / `65.05%` Branch / `58.38%` Funcs (utilidades `validators.js` `98.51%`, `formatters.js` `91.80%`, `Navbar.jsx` `96.81%`, `ToursPage.jsx` `100%`, `ContactsPage.jsx` `100%`) |
-| Build de producción | `npm run build` | **OK** (`201` módulos transformados en `5.53s`) |
-| Pruebas end-to-end (Chromium) | `npm run test:e2e` | **11/11 PASSED** (`12.4s`) |
+| Pruebas unitarias y de componentes | `npm run test:run` | **13/13 archivos — 70/70 PASSED** (`20.38s`) |
+| Cobertura de código | `npm run test:coverage` | `31.82%` Stmts / `65.05%` Branch / `58.38%` Funcs *(medición base previa a los 3 archivos nuevos de tests de imagen/auth)* |
+| Build de producción | `npm run build` | **OK** (`204` módulos transformados en `9.02s`) |
+| Pruebas end-to-end (Chromium) | `npm run test:e2e` | **13/13 PASSED** (`27.0s`, incluye verificación de fotos sin `naturalWidth === 0`) |
 | Auditoría dependencias producción | `npm audit --omit=dev` | **`found 0 vulnerabilities`** |
+
+## 6.1 Mejoras Posteriores: Google Sign-In, Login Local y Reparación de Fotos
+
+- **Autenticación mejorada (`authService.js`, `AuthContext.jsx`, `AuthModal.jsx`, `AdminLoginPage.jsx`, `Navbar.jsx`, `PaymentPage.jsx`, `UserProfilePage.jsx`)**:
+  - Inicio de sesión con **Google Sign-In** (`signInWithPopup` con `prompt: 'select_account'` y fallback automático a `signInWithRedirect` si el navegador bloquea el popup).
+  - Persistencia real controlada por `Remember me` (`browserLocalPersistence` / `browserSessionPersistence`), activada por defecto.
+  - Botones accesibles de mostrar/ocultar contraseña en login, registro y login admin.
+  - Atributos `autoComplete` y mensajes amigables en español mediante `src/utils/authErrors.js`.
+  - Sincronización automática del perfil `users/{uid}` al entrar con Google, avatar circular en el `Navbar`, botón rápido **"Iniciar sesión / Google"** en `PaymentPage` y aviso en `UserProfilePage` cuando la cuenta usa Google Sign-In.
+  - Nota externa: habilitar el proveedor **Google** en **Firebase Console → Authentication → Sign-in method** y confirmar `localhost`, `127.0.0.1` y los dominios de Vercel en **Authorized domains**.
+- **Fotos reparadas (`src/utils/imageResolver.js`, `src/components/common/SafeImage.jsx`, `public/asset/tours/`)**:
+  - Se detectaron URLs externas rotas o con rate-limit (404 en `amprensa.com` y `crhoy.com`; 429 en `upload.wikimedia.org`) y se reemplazó el placeholder meme `/asset/xd.png` por fotografías locales de San José (`teatro-nacional.jpg`, `calle-amargura.jpg`, `catedral-metropolitana.jpg`, `parque-metropolitano.jpg`).
+  - Se agregó `SafeImage` con `referrerPolicy="no-referrer"` para URLs externas y fallback progresivo sin bucles infinitos.
+  - Se añadieron miniaturas con `SafeImage` en `SearchResultsPage`.
 
 ## 7. Problemas Pendientes y Mejoras Futuras
 

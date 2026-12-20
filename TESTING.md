@@ -35,13 +35,16 @@ npm run test:e2e
 | `validators.test.js` | 12 | Validación de correo, bloqueo de protocolos peligrosos (`javascript:`, `data:`, `vbscript:`) en `isSafeHttpUrl`/`sanitizeUrl`, longitud de contraseña, allowlist `isAdminEmail`, formularios de tour, evento local, contacto, reseña y perfil |
 | `formatters.test.js` | 10 | `parsePrice` (números y strings con `$`/`,`), `formatCurrency`, `formatColonesInput`, `getTodayDateString`, `parseListField` (array, `\n`, comas), `generateStars` con clamp 0–5, `getRandomItems` sin mutación, filtros de tours (`belong`, `discount`, `destination`, `public`), búsqueda local insensible a mayúsculas/acentos y `slugifyDestination` |
 | `tripsService.test.js` | 7 | CRUD en `viajes` (`getAllTrips`, `getTripById` existente/inexistente, `addTrip`, `updateTrip`, `deleteTrip`) y `searchTripsByQuery` con mock controlado de `firebase/firestore` |
+| `imageResolver.test.js` | 7 | Validación de rutas locales y URLs `http(s)` en `isSafeImageSrc`, fallbacks por título/categoría, reemplazo automático de URLs rotas/rate-limited (404/429) de Firestore y eliminación del placeholder meme `xd.png` |
+| `authErrors.test.js` | 3 | Mapeo de códigos de error Firebase Auth a mensajes claros en español y detección de cierres silenciosos de popup (`popup-closed-by-user` / `cancelled-popup-request`) |
 
 ### Pruebas de Componentes (`tests/components/`)
 
 | Archivo | Tests | Qué verifica |
 | --- | :---: | --- |
-| `Navbar.test.jsx` | 6 | Clase activa según ruta, apertura/cierre de menú hamburguesa, cierre con `Escape` y al navegar, toggle del submenú `Destinations`, alerta de búsqueda vacía y navegación por búsqueda válida, flujo de login y dropdown/badge/logout autenticado |
-| `AuthModal.test.jsx` | 5 | No renderiza cerrado, login válido, error de contraseñas no coincidentes en registro, cambio de modo a Reset Password y envío, cierre con `Escape` y botón cerrar |
+| `Navbar.test.jsx` | 7 | Clase activa según ruta, apertura/cierre de menú hamburguesa, cierre con `Escape` y al navegar, toggle del submenú `Destinations`, alerta de búsqueda vacía y navegación por búsqueda válida, flujo de login, avatar de Google y dropdown/badge/logout autenticado |
+| `AuthModal.test.jsx` | 8 | No renderiza cerrado, login válido con `rememberMe` activo por defecto, toggle de mostrar/ocultar contraseña, botón Google Sign-In, cancelación silenciosa de popup, error de contraseñas no coincidentes en registro, cambio a Reset Password y cierre con `Escape`/botón |
+| `SafeImage.test.jsx` | 2 | `referrerPolicy="no-referrer"` para URLs externas, fallback progresivo sin bucle infinito en `onError` y reemplazo inmediato de URLs rotas conocidas |
 | `ToursPage.test.jsx` | 2 | Exclusión de `categoria === "Destino"`, filtrado interactivo por categoría (`Comida`, `Cine` sin resultados) y banner de error |
 | `ContactsPage.test.jsx` | 3 | Validación sin llamar a EmailJS, envío exitoso con alerta `MESSAGE_SENT`, manejo de fallo con alerta `ERROR` |
 | `EventDetailPage.test.jsx` | 3 | Renderizado de detalles y ocultamiento de enlaces `javascript:` inseguros, bloqueo de `Order` sin sesión y agregado al carrito autenticado, envío de reseña válida |
@@ -53,16 +56,17 @@ npm run test:e2e
 | Archivo | Tests | Qué verifica |
 | --- | :---: | --- |
 | `navigation.spec.js` | 3 | Navegación entre Home, Destinations, Tours, Contact y Admin Login; **recarga directa (`page.reload()`) en rutas internas sin 404**; página 404 para rutas inexistentes; redirección de rutas legacy `.html`; menú hamburguesa móvil y cierre tras navegar; búsqueda desde el navbar; ausencia de `pageerror` |
-| `forms-and-flows.spec.js` | 4 | El modal de autenticación **no** se abre automáticamente al cargar Home; alternancia Login/Register/Reset y validación; validación del formulario Contact; protección de `/admin` y `/user` redirigiendo visitantes no autenticados |
+| `forms-and-flows.spec.js` | 4 | El modal de autenticación **no** se abre automáticamente al cargar Home, muestra **"Continue with Google"** y toggle de contraseña; alternancia Login/Register/Reset y validación; validación del formulario Contact; protección de `/admin` y presencia de **"Sign in with Google"** en `/admin/login`; protección de `/user` |
+| `images.spec.js` | 2 | Verifica que las fotos locales de tours en `public/asset/tours/` respondan HTTP 200 y que las imágenes visibles en `/tours` y `/destinations` carguen sin `naturalWidth === 0` |
 | `responsive.spec.js` | 4 | Sin overflow horizontal (`scrollWidth <= innerWidth + 1`) en `375x667`, `667x375`, `768x1024` y `1280x800` sobre `/`, `/destinations`, `/tours`, `/contacts`, `/payment` y `/admin/login` |
 
 ## 4. Resultados Reales de Ejecución
 
-Última ejecución verificada en la rama `feat/react-jsx-migration` (tras actualizar `firebase@^13.5.1`, `react-router-dom@^7.18.8` y `swiper@^14.5.0`):
+Última ejecución verificada en la rama `feat/react-jsx-migration` (con Google Sign-In, `SafeImage` y fotos locales en `public/asset/tours/`):
 
-- **Vitest (`npm run test:run`)**: **10/10 archivos aprobados — 54/54 pruebas PASSED** (duración: `11.72s`). Sin warnings de React Router.
-- **Playwright (`npm run test:e2e`)**: **11/11 pruebas PASSED** en Chromium (duración: `12.4s`).
-- **Build (`npm run build`)**: **OK** (`201` módulos transformados en `5.53s`, salida en `dist/`).
+- **Vitest (`npm run test:run`)**: **13/13 archivos aprobados — 70/70 pruebas PASSED** (duración: `20.38s`). Sin warnings de React Router.
+- **Playwright (`npm run test:e2e`)**: **13/13 pruebas PASSED** en Chromium con 2 workers (duración: `27.0s`).
+- **Build (`npm run build`)**: **OK** (`204` módulos transformados en `9.02s`, salida en `dist/`).
 - **Auditoría de producción (`npm audit --omit=dev`)**: **`found 0 vulnerabilities`**.
 
 ### Cobertura (`npm run test:coverage`)

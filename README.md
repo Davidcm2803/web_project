@@ -39,6 +39,14 @@ Variables requeridas:
 
 > **Importante:** Nunca coloques claves secretas (`sk_live_*`, `sk_test_*`, service accounts de Firebase) en variables `VITE_*`, ya que Vite las incluye en el bundle del navegador.
 
+## Configuración de Google Sign-In (Firebase Console)
+
+La aplicación admite inicio de sesión con **Google Sign-In** (popup con fallback automático a redirect), además de correo/contraseña local con persistencia (`Remember me`) y mostrar/ocultar contraseña:
+
+1. Abre **Firebase Console → Authentication → Sign-in method**.
+2. Habilita el proveedor **Google**, elige un correo de soporte y guarda los cambios.
+3. En **Authentication → Settings → Authorized domains**, confirma que estén agregados `localhost`, `127.0.0.1` y tu dominio de producción/preview en Vercel.
+
 ## Scripts Disponibles
 
 | Comando | Descripción |

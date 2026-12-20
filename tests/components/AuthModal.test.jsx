@@ -19,6 +19,7 @@ function renderAuthModal(overrides = {}) {
     closeAuthModal: vi.fn(),
     setAuthModalMode: vi.fn(),
     login: vi.fn().mockResolvedValue({ uid: '1' }),
+    loginWithGoogle: vi.fn().mockResolvedValue({ uid: 'g1', displayName: 'Google User' }),
     register: vi.fn().mockResolvedValue({ uid: '2' }),
     logout: vi.fn(),
     resetPassword: vi.fn().mockResolvedValue(),
@@ -45,15 +46,49 @@ describe('AuthModal', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('submits valid login credentials', async () => {
+  it('submits valid login credentials with rememberMe enabled by default', async () => {
     const user = userEvent.setup();
     const { login } = renderAuthModal({ authModalMode: 'login' });
+
+    const rememberCheckbox = screen.getByLabelText(/remember me/i);
+    expect(rememberCheckbox).toBeChecked();
 
     await user.type(screen.getByPlaceholderText(/enter your email/i), 'test@example.com');
     await user.type(screen.getByPlaceholderText(/enter your password/i), 'secret123');
     await user.click(screen.getByRole('button', { name: 'Log In' }));
 
-    expect(login).toHaveBeenCalledWith('test@example.com', 'secret123');
+    expect(login).toHaveBeenCalledWith('test@example.com', 'secret123', true);
+  });
+
+  it('toggles password visibility in login form', async () => {
+    const user = userEvent.setup();
+    renderAuthModal({ authModalMode: 'login' });
+
+    const passwordInput = screen.getByPlaceholderText(/enter your password/i);
+    expect(passwordInput).toHaveAttribute('type', 'password');
+
+    await user.click(screen.getByRole('button', { name: /show password/i }));
+    expect(passwordInput).toHaveAttribute('type', 'text');
+
+    await user.click(screen.getByRole('button', { name: /hide password/i }));
+    expect(passwordInput).toHaveAttribute('type', 'password');
+  });
+
+  it('triggers Google Sign-In from login modal', async () => {
+    const user = userEvent.setup();
+    const { loginWithGoogle } = renderAuthModal({ authModalMode: 'login' });
+
+    await user.click(screen.getByRole('button', { name: /continue with google/i }));
+    expect(loginWithGoogle).toHaveBeenCalledWith(true);
+  });
+
+  it('silently ignores cancelled Google popup without showing an error alert', async () => {
+    const user = userEvent.setup();
+    const loginWithGoogle = vi.fn().mockRejectedValue({ code: 'auth/popup-closed-by-user' });
+    renderAuthModal({ authModalMode: 'login', loginWithGoogle });
+
+    await user.click(screen.getByRole('button', { name: /continue with google/i }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('validates password mismatch in signup mode', async () => {
