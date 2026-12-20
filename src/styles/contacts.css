@@ -1,0 +1,124 @@
+/* Scoped to contact page so it does NOT leak globally */
+.contact-page-section {
+  display: flex;
+  justify-content: space-between;
+  gap: 36px;
+  max-width: 1200px;
+  margin: 40px auto 60px;
+  padding: 0 24px;
+}
+
+.information,
+.contacts {
+  flex: 1;
+  min-width: 0;
+}
+
+.information h1,
+.contacts h1 {
+  color: #333;
+  font-size: 2rem;
+  margin-bottom: 18px;
+  font-weight: 700;
+}
+
+.information p,
+.information h4 {
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.information p i.fa-solid,
+.information p i.fa {
+  margin-right: 10px;
+  font-size: 18px;
+  color: #243238;
+}
+
+.information-highlight {
+  font-weight: 700;
+}
+
+.information-phone {
+  color: orange;
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+
+.contact-block {
+  margin-top: 20px;
+}
+
+.contactForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.contactForm label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.contactForm input,
+.contactForm textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 0.95rem;
+  background-color: #fff;
+  font-family: inherit;
+}
+
+.contactForm input:focus,
+.contactForm textarea:focus {
+  outline: none;
+  border-color: orange;
+}
+
+.contactForm textarea {
+  resize: vertical;
+  min-height: 130px;
+}
+
+.contactForm button[type='submit'] {
+  padding: 11px 24px;
+  background-color: orange;
+  color: #fff;
+  border: none;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+  align-self: flex-start;
+  min-width: 160px;
+  border-radius: 4px;
+}
+
+.contactForm button[type='submit']:hover:not(:disabled) {
+  background-color: darkorange;
+}
+
+.contactForm button[type='submit']:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .contact-page-section {
+    flex-direction: column;
+    margin: 28px auto 48px;
+  }
+
+  .contactForm button[type='submit'] {
+    width: 100%;
+  }
+}

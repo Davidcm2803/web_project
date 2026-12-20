@@ -1,0 +1,172 @@
+.site-footer {
+  background-color: #2a343d;
+  width: 100%;
+  margin-top: 4em;
+  padding: 3.5em 0 0;
+  position: relative;
+}
+
+.Div__footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-content: space-between;
+  align-items: start;
+  width: min(92%, 1400px);
+  margin: 0 auto;
+  padding: 0 1.5em;
+  position: relative;
+  z-index: 1;
+  gap: 3em;
+}
+
+.footer-box-logo {
+  background-color: orange;
+  width: 205px;
+  height: 92px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 18px;
+  margin-top: -86px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.Div__footer--left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1em;
+}
+
+.Text__left {
+  color: #ffffff;
+  font-family: var(--font-open);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-align: left;
+  line-height: 1.6;
+}
+
+.Div__iconos--left {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin-top: 0.5em;
+}
+
+.Div__iconos--left i {
+  font-size: 2.3em;
+  color: #ddd;
+  transition: color 0.2s ease;
+}
+
+.Div__iconos--left a:hover i {
+  color: #f5ab00;
+}
+
+.Div__footer--right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1em;
+}
+
+.Div__footer--right--tel--correo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5em;
+}
+
+.Telefono {
+  font-size: clamp(1.35rem, 2.5vw, 1.875rem);
+  color: #fff;
+  font-weight: 900;
+  font-family: var(--font-open);
+  text-decoration: none;
+}
+
+.Correo {
+  font-size: 18px;
+  color: #f5ab00;
+  font-family: var(--font-open);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.AdminPortal {
+  font-size: 17px;
+  color: #ffffff;
+  font-family: var(--font-open);
+  font-weight: 400;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.AdminPortal:hover {
+  color: #f5ab00;
+}
+
+.Direccion {
+  color: #c6cacc;
+  font-size: 15px;
+  font-weight: 400;
+  font-family: var(--font-open);
+  text-align: right;
+}
+
+.Div__iconos--right {
+  display: flex;
+  gap: 1em;
+}
+
+.Div__iconos--right i {
+  font-size: 2.2em;
+  color: #ddd;
+  transition: color 0.2s ease;
+}
+
+.Div__iconos--right a:hover i {
+  color: #f5ab00;
+}
+
+.FooterCopyright {
+  background-color: #ffffff;
+  color: #2a343d;
+  font-size: 15px;
+  font-family: var(--font-open);
+  text-align: center;
+  padding: 1em 16px;
+  margin-top: 2.5em;
+  width: 100%;
+}
+
+.FooterCopyright span {
+  color: #f5b562;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .Div__footer {
+    grid-template-columns: 1fr;
+    gap: 2.2em;
+    text-align: center;
+  }
+
+  .Div__footer--left,
+  .Div__footer--right,
+  .Div__footer--right--tel--correo {
+    align-items: center;
+  }
+
+  .footer-box-logo {
+    margin-top: -78px;
+  }
+
+  .Text__left,
+  .Direccion {
+    text-align: center;
+  }
+}
