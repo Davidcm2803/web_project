@@ -5,6 +5,7 @@ import {
   updateUserProfile,
 } from '../../services/firebase/userService.js';
 import {
+  isPasswordProviderUser,
   reauthenticateCurrentUser,
   updateUserEmail,
   updateUserPassword,
@@ -19,6 +20,7 @@ import { LoadingSpinner } from '../../components/common/LoadingSpinner.jsx';
 
 export function UserProfilePage() {
   const { user } = useAuth();
+  const canChangePassword = isPasswordProviderUser(user);
 
   const [fullname, setFullname] = useState('');
   const [email, setEmail] = useState('');
@@ -206,10 +208,20 @@ export function UserProfilePage() {
             <input
               type="password"
               id="password"
-              placeholder="No modificar si no deseas cambiar la contraseña"
+              disabled={!canChangePassword}
+              placeholder={
+                canChangePassword
+                  ? 'No modificar si no deseas cambiar la contraseña'
+                  : 'Gestionada por Google Sign-In'
+              }
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
             />
+            {!canChangePassword && (
+              <span className="form-hint">
+                Tu cuenta usa Google Sign-In; gestiona tu contraseña desde tu cuenta de Google.
+              </span>
+            )}
           </div>
 
           <div className="form-field">

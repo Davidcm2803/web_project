@@ -1,6 +1,13 @@
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
   signOut,
   onAuthStateChanged,
   sendPasswordResetEmail,
@@ -10,19 +17,106 @@ import {
   reauthenticateWithCredential,
   EmailAuthProvider,
 } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from './config.js';
+
+async function applyPersistence(rememberMe = true) {
+  try {
+    await setPersistence(
+      auth,
+      rememberMe ? browserLocalPersistence : browserSessionPersistence
+    );
+  } catch {
+    // Ignore persistence errors in unsupported environments (e.g., restricted storage or tests)
+  }
+}
+
+async function syncUserProfileDoc(user) {
+  if (!user?.uid) return;
+  try {
+    const userRef = doc(db, 'users', user.uid);
+    const snap = await getDoc(userRef);
+
+    if (!snap.exists()) {
+      await setDoc(
+        userRef,
+        {
+          fullname: user.displayName || '',
+          email: user.email || '',
+          photoURL: user.photoURL || '',
+          phone: '',
+          destination: 'Costa Rica, San José',
+          travelMode: '1',
+          budget: '',
+          createdAt: new Date().toISOString(),
+        },
+        { merge: true }
+      );
+    } else {
+      await setDoc(
+        userRef,
+        {
+          email: user.email || snap.data()?.email || '',
+          fullname: snap.data()?.fullname || user.displayName || '',
+          photoURL: user.photoURL || snap.data()?.photoURL || '',
+        },
+        { merge: true }
+      );
+    }
+  } catch {
+    // Do not block sign-in if Firestore profile sync fails
+  }
+}
+
+export function isPasswordProviderUser(user) {
+  if (!user || !Array.isArray(user.providerData)) return true;
+  if (user.providerData.length === 0) return true;
+  return user.providerData.some((provider) => provider?.providerId === 'password');
+}
 
 export function subscribeToAuthState(callback) {
   return onAuthStateChanged(auth, callback);
 }
 
-export async function loginUser(email, password) {
+export async function loginUser(email, password, rememberMe = true) {
+  await applyPersistence(rememberMe);
   const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
   return credential.user;
 }
 
+export async function loginWithGoogle(rememberMe = true) {
+  await applyPersistence(rememberMe);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+
+  try {
+    const credential = await signInWithPopup(auth, provider);
+    await syncUserProfileDoc(credential.user);
+    return credential.user;
+  } catch (error) {
+    if (error?.code === 'auth/popup-blocked') {
+      await signInWithRedirect(auth, provider);
+      return null;
+    }
+    throw error;
+  }
+}
+
+export async function resolveGoogleRedirectResult() {
+  try {
+    const result = await getRedirectResult(auth);
+    if (result?.user) {
+      await syncUserProfileDoc(result.user);
+      return result.user;
+    }
+  } catch {
+    // Swallow redirect check errors on normal page load
+  }
+  return null;
+}
+
 export async function registerUser({ name, email, password }) {
+  await applyPersistence(true);
   const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
   const user = credential.user;
 

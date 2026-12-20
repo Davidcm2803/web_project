@@ -216,6 +216,14 @@
   color: orange;
 }
 
+.nav-user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid orange;
+}
+
 .cart-badge {
   position: absolute;
   top: -2px;

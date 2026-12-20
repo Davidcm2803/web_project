@@ -2,6 +2,8 @@ import { createContext, useState, useEffect, useCallback, useMemo } from 'react'
 import {
   subscribeToAuthState,
   loginUser,
+  loginWithGoogle as loginWithGoogleService,
+  resolveGoogleRedirectResult,
   registerUser,
   logoutUser,
   sendResetPasswordEmail,
@@ -17,6 +19,13 @@ export function AuthProvider({ children }) {
   const [authModalMode, setAuthModalMode] = useState('login');
 
   useEffect(() => {
+    resolveGoogleRedirectResult().then((redirectUser) => {
+      if (redirectUser) {
+        setUser(redirectUser);
+        setAuthModalOpen(false);
+      }
+    });
+
     const unsubscribe = subscribeToAuthState((firebaseUser) => {
       setUser(firebaseUser || null);
       setLoading(false);
@@ -41,11 +50,20 @@ export function AuthProvider({ children }) {
     setAuthModalOpen(false);
   }, []);
 
-  const login = useCallback(async (email, password) => {
-    const loggedUser = await loginUser(email, password);
+  const login = useCallback(async (email, password, rememberMe = true) => {
+    const loggedUser = await loginUser(email, password, rememberMe);
     setUser(loggedUser);
     setAuthModalOpen(false);
     return loggedUser;
+  }, []);
+
+  const loginWithGoogle = useCallback(async (rememberMe = true) => {
+    const googleUser = await loginWithGoogleService(rememberMe);
+    if (googleUser) {
+      setUser(googleUser);
+      setAuthModalOpen(false);
+    }
+    return googleUser;
   }, []);
 
   const register = useCallback(async (payload) => {
@@ -75,6 +93,7 @@ export function AuthProvider({ children }) {
       closeAuthModal,
       setAuthModalMode,
       login,
+      loginWithGoogle,
       register,
       logout,
       resetPassword,
@@ -88,6 +107,7 @@ export function AuthProvider({ children }) {
       openAuthModal,
       closeAuthModal,
       login,
+      loginWithGoogle,
       register,
       logout,
       resetPassword,

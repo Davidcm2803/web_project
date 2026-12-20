@@ -6,6 +6,7 @@ import { useClickOutside } from '../../hooks/useClickOutside.js';
 import { ROUTES } from '../../constants/routes.js';
 import { DESTINATION_LINKS } from '../../constants/categories.js';
 import { showMemeAlert } from '../../utils/alerts.js';
+import { isSafeImageSrc } from '../../utils/imageResolver.js';
 
 export function Navbar() {
   const { user, openAuthModal, logout } = useAuth();
@@ -16,8 +17,18 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [destinationsOpen, setDestinationsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [user?.photoURL]);
+
+  const safePhotoUrl =
+    user?.photoURL && isSafeImageSrc(user.photoURL) && !avatarFailed
+      ? user.photoURL
+      : null;
 
   const dropdownRef = useRef(null);
   const userMenuRef = useRef(null);
@@ -227,7 +238,17 @@ export function Navbar() {
                 aria-haspopup={user ? 'menu' : undefined}
                 onClick={handleUserButtonClick}
               >
-                <i className="fa-solid fa-user" aria-hidden="true" />
+                {safePhotoUrl ? (
+                  <img
+                    src={safePhotoUrl}
+                    alt={user.displayName || 'User avatar'}
+                    className="nav-user-avatar"
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarFailed(true)}
+                  />
+                ) : (
+                  <i className="fa-solid fa-user" aria-hidden="true" />
+                )}
               </button>
 
               {user && userMenuOpen && (
